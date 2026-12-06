@@ -7,7 +7,7 @@ async function unlock(e){
  e.preventDefault();$('#unlock').disabled=true;$('#msg').textContent='갤러리를 여는 중…';
  try{const salt=await file('salt.bin');const material=await crypto.subtle.importKey('raw',new TextEncoder().encode($('#pw').value),'PBKDF2',false,['deriveKey']);
  key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);
- photos=JSON.parse(new TextDecoder().decode(await decode('catalog.bin')));$('#pw').value='';$('#gate').hidden=true;$('main').hidden=false;filter('all')}
+ photos=JSON.parse(new TextDecoder().decode(await decode('catalog.bin?visit='+crypto.randomUUID())));$('#pw').value='';$('#gate').hidden=true;$('main').hidden=false;filter('all')}
  catch(err){$('#msg').textContent=err.name==='OperationError'?'암호를 다시 확인해 주세요.':'갤러리를 불러오지 못했습니다. 연결을 확인해 주세요.'}finally{$('#unlock').disabled=false}
 }
 let generation=0;const queue=[];let running=0;
