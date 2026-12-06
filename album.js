@@ -21,8 +21,34 @@ function filter(cat){
 }
 async function show(i){
  const version=++ticket;position=(i+visible.length)%visible.length;const p=visible[position];if(!$('dialog').open)$('dialog').showModal();
- if(largeUrl)URL.revokeObjectURL(largeUrl);$('#big').removeAttribute('src');$('#big').alt=labels[p.cat]+' · '+p.name;$('#download').hidden=true;$('#counter').textContent=(position+1)+' / '+visible.length+' · '+p.name;$('#status').hidden=false;$('#status').textContent='사진 불러오는 중…';
- try{const bytes=await decode('media/'+p.id+'.p');if(ticket!==version)return;largeUrl=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));$('#big').src=largeUrl;$('#download').href=largeUrl;$('#download').download=p.name+'.jpg';$('#download').hidden=false;$('#status').hidden=true}catch{if(ticket===version)$('#status').textContent='사진을 불러오지 못했습니다. 다시 열어 주세요.'}
+ const download = $('#download');
+ if (largeUrl) URL.revokeObjectURL(largeUrl);
+ largeUrl = null;
+ $('#big').removeAttribute('src');
+ $('#big').alt = labels[p.cat]+' · '+p.name;
+ $('#filename').textContent = p.name+'.jpg';
+ $('#counter').textContent = (position+1)+' / '+visible.length+'장';
+ download.removeAttribute('href');
+ download.setAttribute('aria-disabled','true');
+ $('#status').hidden = false;
+ $('#status').textContent = '사진 불러오는 중…';
+ try {
+   const bytes = await decode('media/'+p.id+'.p');
+   if (ticket !== version) return;
+   largeUrl = URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));
+   $('#big').src = largeUrl;
+   download.href = largeUrl;
+   download.download = p.name+'.jpg';
+   download.removeAttribute('aria-disabled');
+   $('#status').hidden = true;
+ } catch {
+   if (ticket === version) $('#status').textContent = '사진을 불러오지 못했습니다. 다시 열어 주세요.';
+ }
 }
 $('form').onsubmit=unlock;$('#lock').onclick=()=>location.reload();$('#close').onclick=()=>$('dialog').close();$('dialog').onclose=()=>{ticket++;if(largeUrl)URL.revokeObjectURL(largeUrl)};$('#prev').onclick=()=>show(position-1);$('#next').onclick=()=>show(position+1);
-document.addEventListener('keydown',e=>{if(!$('dialog').open)return;if(e.key==='ArrowLeft')show(position-1);if(e.key==='ArrowRight')show(position+1)});
+document.addEventListener('keydown', e => {
+  if (!$('dialog').open || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  e.preventDefault();
+  show(position + (e.key === 'ArrowLeft' ? -1 : 1));
+});
