@@ -16,7 +16,7 @@ function pump(){while(running<5&&queue.length){const {img,gen}=queue.shift();if(
 const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);queue.push({img:entry.target,gen:generation})}pump()},{rootMargin:'400px'});
 function filter(cat){
  generation++;observer.disconnect();queue.length=0;for(const url of urls)URL.revokeObjectURL(url);urls.clear();visible=photos.filter(p=>cat==='all'||p.cat===cat);
- $('nav').replaceChildren(...Object.entries(labels).map(([value,label])=>{const b=document.createElement('button');b.textContent=label+' '+(value==='all'?photos.length:photos.filter(p=>p.cat===value).length);b.setAttribute('aria-pressed',String(cat===value));b.onclick=()=>filter(value);return b}));
+ $('nav').replaceChildren(...Object.entries(labels).filter(([value])=>value==='all'||photos.some(p=>p.cat===value)).map(([value,label])=>{const b=document.createElement('button');b.textContent=label+' '+(value==='all'?photos.length:photos.filter(p=>p.cat===value).length);b.setAttribute('aria-pressed',String(cat===value));b.onclick=()=>filter(value);return b}));
  $('#grid').replaceChildren(...visible.map((p,i)=>{const b=document.createElement('button'),img=new Image();b.className='tile';b.onclick=()=>show(i);img.width=p.w;img.height=p.h;img.style.aspectRatio=p.w+'/'+p.h;img.alt=labels[p.cat]+' · '+p.name;img.dataset.path='media/'+p.id+'.t';b.append(img);observer.observe(img);return b}))
 }
 async function show(i){
